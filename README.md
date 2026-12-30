@@ -1,0 +1,47 @@
+# Fiches joueurs
+
+Application de bureau hors ligne pour analyser et comparer des joueurs de football.
+Tauri 2, React, TypeScript, Rust et SQLite.
+
+## Prérequis
+
+- Node 20.19 ou plus récent
+- pnpm 12 (`corepack enable pnpm`)
+- Rust stable (2024 edition)
+- Les dépendances système de Tauri : <https://tauri.app/start/prerequisites/>
+
+## Commandes
+
+```bash
+pnpm install        # une seule fois
+pnpm tauri dev      # lancer l'application en développement
+pnpm test           # tests de l'interface
+pnpm test:rust      # tests de la base et des règles
+pnpm tauri build    # créer l'installateur du système courant
+```
+
+L'installateur Windows se construit sous Windows. Il embarque WebView2 pour une
+installation sans connexion.
+
+## Organisation
+
+| Dossier | Contenu |
+| --- | --- |
+| `src/pages`, `src/components` | écrans et composants React |
+| `src/api` | appels aux commandes Rust |
+| `src-tauri/src/commands` | commandes Tauri |
+| `src/values.ts` | conversions par 90 minutes ou total, lecture des nombres |
+| `src-tauri/src/db` | base SQLite, migrations, requêtes |
+| `src-tauri/migrations` | schéma, un fichier SQL par version |
+| `src-tauri/resources` | grille initiale (annexes A, B et C du cahier des charges) |
+
+## Base de données
+
+Le fichier `fiches-joueurs.db` est créé au premier lancement dans le dossier de données
+de l'utilisateur :
+
+- Linux : `~/.local/share/com.fichesjoueurs.desktop/`
+- Windows : `%APPDATA%\com.fichesjoueurs.desktop\`
+
+Une migration publiée ne se modifie plus : ajouter un fichier dans `migrations` et une
+entrée à la fin de `MIGRATIONS` dans `src-tauri/src/db/migrations.rs`.
