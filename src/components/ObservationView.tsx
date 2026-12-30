@@ -1,7 +1,9 @@
 import { useState } from "react";
 import type { Grid, Observation, Source } from "../types";
-import { convert, formatComputed, formatNumber, type Display } from "../values";
+import { formatNumber, type Display } from "../values";
+import { DisplaySwitch } from "./DisplaySwitch";
 import { LevelTable } from "./LevelTable";
+import { StatValueText } from "./StatValueText";
 import type { Collapse } from "./useCollapse";
 
 interface Props {
@@ -24,27 +26,6 @@ export function ObservationView({ grid, observation, sources, collapse, onEdit, 
   const first = grid.statistics.filter((s) => s.importanceId === grid.statistics[0].importanceId);
   const filled = first.filter((s) => values.has(s.id)).length;
 
-  const valueCell = (id: number) => {
-    const entry = values.get(id);
-    if (!entry) return <span className="muted">Non renseigné</span>;
-    if (entry.basis === "percent") return `${formatNumber(entry.value)}\u00a0%`;
-    const shown = convert(entry.value, entry.basis, display, minutes);
-    if (!shown) {
-      return (
-        <>
-          {formatNumber(entry.value)}{" "}
-          <small>{entry.basis === "total" ? "en total" : "par 90"}, minutes manquantes</small>
-        </>
-      );
-    }
-    if (!shown.computed) return formatNumber(shown.value);
-    return (
-      <span className="computed">
-        {formatComputed(shown.value, display)} <small>calculé</small>
-      </span>
-    );
-  };
-
   return (
     <>
       <header className="page-header">
@@ -62,20 +43,7 @@ export function ObservationView({ grid, observation, sources, collapse, onEdit, 
           )}
         </div>
         <div className="filters">
-          <fieldset className="switch">
-            <legend>Afficher les volumes</legend>
-            {(["per90", "total"] as const).map((d) => (
-              <label key={d}>
-                <input
-                  type="radio"
-                  name="display"
-                  checked={display === d}
-                  onChange={() => setDisplay(d)}
-                />
-                <span>{d === "per90" ? "Par 90 min" : "En total"}</span>
-              </label>
-            ))}
-          </fieldset>
+          <DisplaySwitch display={display} onChange={setDisplay} />
           <button type="button" className="button" onClick={onDelete}>
             Supprimer
           </button>
@@ -93,7 +61,9 @@ export function ObservationView({ grid, observation, sources, collapse, onEdit, 
         collapse={collapse}
         cells={(s) => (
           <>
-            <td className="number">{valueCell(s.id)}</td>
+            <td className="number">
+              <StatValueText entry={values.get(s.id)} display={display} minutes={minutes} />
+            </td>
             <td className="muted">{sourceName.get(values.get(s.id)?.sourceId ?? 0)}</td>
           </>
         )}

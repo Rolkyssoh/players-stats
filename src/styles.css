@@ -7,11 +7,47 @@
   --pitch: #2b6a4b;
   --chalk: #cfe3d7;
   --bib: #f5c931;
+  --on-bib: #16241d;
   --alert: #a3231c;
+  --alert-ground: #fbeceb;
+  --edge: #8b9a92;
+  --hover: #cfe3d7;
+  --best: #d6ebdf;
+  --veil: rgb(22 36 29 / 0.55);
+  --area: 0.08;
+  --player-1: #2a5caa;
+  --player-2: #d9541e;
+  --player-3: #0a9a8a;
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2352625a' stroke-width='1.6'/%3E%3C/svg%3E");
+
+  color-scheme: light;
 
   font: 400 15px/1.4 "Barlow", sans-serif;
   color: var(--ink);
   background: var(--ground);
+}
+
+[data-theme="dark"] {
+  --ink: #e6eee9;
+  --ink-soft: #a5b5ac;
+  --line: #2f3d35;
+  --ground: #101814;
+  --paper: #18221d;
+  --pitch: #1f4d37;
+  --chalk: #a9c9b7;
+  --alert: #f2938a;
+  --alert-ground: #3b1f1c;
+  --edge: #6c7f75;
+  --hover: #2b3a32;
+  --best: #1f4734;
+  --veil: rgb(0 0 0 / 0.6);
+  --area: 0.14;
+  --player-1: #5b8fe0;
+  --player-2: #e8703a;
+  --player-3: #1fb3a2;
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a5b5ac' stroke-width='1.6'/%3E%3C/svg%3E");
+
+  color-scheme: dark;
 }
 
 * {
@@ -48,6 +84,8 @@ select {
 
 /* Navigation */
 .sidebar {
+  display: flex;
+  flex-direction: column;
   padding: 20px 12px;
   border-right: 1px solid var(--line);
 }
@@ -87,6 +125,32 @@ select {
 
 .nav-item small {
   font-size: 12px;
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--hover);
+}
+
+.theme-toggle svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* Écrans */
@@ -142,12 +206,13 @@ select {
   cursor: pointer;
 }
 
-.spot span:hover {
-  background: var(--chalk);
+.spot input:not(:checked) + span:hover {
+  background: var(--hover);
 }
 
 .spot input:checked + span {
   background: var(--bib);
+  color: var(--on-bib);
   font-weight: 600;
 }
 
@@ -198,7 +263,7 @@ select {
   width: 100%;
   min-height: 160px;
   padding: 8px;
-  border: 1px solid #8b9a92;
+  border: 1px solid var(--edge);
   border-radius: 4px;
   background: var(--paper);
   color: var(--ink);
@@ -257,11 +322,11 @@ select {
   gap: 2px;
 }
 
-input:not([type="radio"]),
+input:not([type="radio"], [type="checkbox"]),
 select {
   height: 34px;
   padding: 0 8px;
-  border: 1px solid #8b9a92;
+  border: 1px solid var(--edge);
   border-radius: 4px;
   background: var(--paper);
   color: var(--ink);
@@ -271,9 +336,7 @@ select {
 select {
   appearance: none;
   padding-right: 26px;
-  background: var(--paper)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2352625a' stroke-width='1.6'/%3E%3C/svg%3E")
-    no-repeat right 9px center;
+  background: var(--paper) var(--arrow) no-repeat right 9px center;
   text-overflow: ellipsis;
 }
 
@@ -325,6 +388,14 @@ select {
 
 button.fold {
   cursor: pointer;
+}
+
+[data-theme="dark"] .level th {
+  background: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--level) 75%, white) 8px,
+    var(--ground) 8px
+  );
 }
 
 .level .fold {
@@ -393,7 +464,7 @@ tbody:not(:last-child)::after {
   margin-top: 20px;
   padding: 10px 14px;
   border-left: 8px solid var(--alert);
-  background: #fbeceb;
+  background: var(--alert-ground);
 }
 
 .empty {
@@ -410,7 +481,7 @@ tbody:not(:last-child)::after {
 .button {
   height: 34px;
   padding: 0 14px;
-  border: 1px solid #8b9a92;
+  border: 1px solid var(--edge);
   border-radius: 4px;
   background: var(--paper);
   font-weight: 500;
@@ -475,7 +546,7 @@ tbody:not(:last-child)::after {
   align-items: center;
   height: 34px;
   padding: 0 12px;
-  border: 1px solid #8b9a92;
+  border: 1px solid var(--edge);
   background: var(--paper);
   color: var(--ink);
   font-size: 15px;
@@ -494,6 +565,7 @@ tbody:not(:last-child)::after {
 
 .switch input:checked + span {
   background: var(--bib);
+  color: var(--on-bib);
   font-weight: 600;
 }
 
@@ -533,6 +605,7 @@ tbody:not(:last-child)::after {
 
 dialog {
   width: 420px;
+  background: var(--paper);
   padding: 22px 24px;
   border: 0;
   border-radius: 6px;
@@ -540,7 +613,7 @@ dialog {
 }
 
 dialog::backdrop {
-  background: rgb(22 36 29 / 0.55);
+  background: var(--veil);
 }
 
 dialog h2 {
@@ -632,12 +705,13 @@ dialog h2 {
   cursor: pointer;
 }
 
-.period:hover {
-  background: var(--chalk);
+.period:not([aria-current]):hover {
+  background: var(--hover);
 }
 
 .period[aria-current] {
   background: var(--bib);
+  color: var(--on-bib);
 }
 
 .period span {
@@ -713,7 +787,210 @@ dialog h2 {
 
 .quiet:hover,
 .quiet:focus {
-  border-color: #8b9a92;
+  border-color: var(--edge);
+}
+
+/* Comparaison */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.player-1 {
+  --player: var(--player-1);
+}
+
+.player-2 {
+  --player: var(--player-2);
+}
+
+.player-3 {
+  --player: var(--player-3);
+}
+
+.player-key {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  vertical-align: -2px;
+}
+
+.marker {
+  fill: var(--player);
+  stroke: var(--paper);
+  stroke-width: 2;
+  paint-order: stroke;
+}
+
+.contenders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.contender {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  border: 0;
+}
+
+.contender legend {
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.warnings {
+  margin-top: 18px;
+  padding: 12px 16px;
+  border-radius: 4px;
+  background: var(--ground);
+}
+
+.warnings h2 {
+  margin-bottom: 4px;
+  font: 600 18px/1.2 "Barlow Semi Condensed", sans-serif;
+}
+
+.warnings ul {
+  padding-left: 18px;
+}
+
+.radar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 236px;
+  align-items: center;
+  gap: 20px;
+  margin-top: 12px;
+}
+
+.radar > svg {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--line);
+}
+
+.axis {
+  stroke: var(--line);
+}
+
+.axis.active {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.area {
+  fill: var(--player);
+  fill-opacity: var(--area);
+  stroke: var(--player);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.axis-label {
+  fill: var(--ink-soft);
+  font-size: 14px;
+}
+
+.axis-label.active {
+  fill: var(--ink);
+  font-weight: 600;
+}
+
+.axis-hit {
+  fill: transparent;
+  outline: none;
+}
+
+.radar-readout h3 {
+  margin: 0 0 8px;
+  font: 600 20px/1.15 "Barlow Semi Condensed", sans-serif;
+}
+
+.radar-readout ul {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+  list-style: none;
+}
+
+.radar-readout li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.radar-readout strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.radar-readout small,
+.source-note {
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.radar-readout p,
+.removed,
+.legend-best,
+.table-tools p {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.radar-readout p + p {
+  margin-top: 8px;
+}
+
+.table-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.legend-best {
+  margin: 8px 0 12px;
+}
+
+.best {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--best);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.number .best {
+  margin-left: -6px;
+}
+
+.source-note {
+  display: block;
+}
+
+.level-table .player-title {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 2px 0 0;
+  accent-color: var(--ink);
 }
 
 @media (max-width: 1150px) {

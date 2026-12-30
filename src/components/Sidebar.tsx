@@ -1,9 +1,11 @@
-export type Section = "grid" | "players" | "references";
+import { ThemeToggle } from "./ThemeToggle";
+
+export type Section = "grid" | "players" | "comparison" | "references";
 
 const ITEMS: { label: string; section?: Section }[] = [
   { label: "Grille", section: "grid" },
   { label: "Joueurs", section: "players" },
-  { label: "Comparaison" },
+  { label: "Comparaison", section: "comparison" },
   { label: "Référentiels", section: "references" },
   { label: "Paramètres" },
 ];
@@ -32,6 +34,7 @@ export function Sidebar({ current, onNavigate }: Props) {
           </li>
         ))}
       </ul>
+      <ThemeToggle />
     </nav>
   );
 }

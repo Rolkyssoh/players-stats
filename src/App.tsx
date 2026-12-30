@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Sidebar } from "./components/Sidebar";
 import { UnsavedProvider, useLeave } from "./components/Unsaved";
+import { ComparisonPage, NO_COMPARISON } from "./pages/ComparisonPage";
 import { GridPage } from "./pages/GridPage";
 import { PlayerPage } from "./pages/PlayerPage";
 import { PlayersPage } from "./pages/PlayersPage";
@@ -9,6 +10,7 @@ import { ReferencesPage } from "./pages/ReferencesPage";
 type View =
   | { section: "grid" }
   | { section: "players"; playerId?: number }
+  | { section: "comparison" }
   | { section: "references" };
 
 export function App() {
@@ -21,6 +23,7 @@ export function App() {
 
 function Shell() {
   const [view, setView] = useState<View>({ section: "grid" });
+  const [comparison, setComparison] = useState(NO_COMPARISON);
   const leave = useLeave();
   const openList = () => setView({ section: "players" });
 
@@ -31,6 +34,9 @@ function Shell() {
         onNavigate={(section) => leave(() => setView({ section }))}
       />
       {view.section === "grid" && <GridPage />}
+      {view.section === "comparison" && (
+        <ComparisonPage choice={comparison} onChange={setComparison} onOpenPlayers={openList} />
+      )}
       {view.section === "references" && <ReferencesPage />}
       {view.section === "players" &&
         (view.playerId === undefined ? (

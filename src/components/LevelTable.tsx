@@ -35,7 +35,7 @@ function Fold({ open, onToggle, children }: FoldProps) {
 interface Props {
   statistics: GridStatistic[];
   /** Colonnes placées après le nom de la statistique. Une largeur évite qu'elles bougent au repli. */
-  columns: { title: string; width?: number }[];
+  columns: { title: ReactNode; width?: number }[];
   cells: (statistic: GridStatistic) => ReactNode;
   /** Sans cette option, tout est déplié. */
   collapse?: Collapse;
@@ -49,8 +49,8 @@ export function LevelTable({ statistics, columns, cells, collapse }: Props) {
         <tr>
           <th scope="col">Catégorie</th>
           <th scope="col">Statistique</th>
-          {columns.map(({ title, width }) => (
-            <th key={title} scope="col" style={{ width }}>
+          {columns.map(({ title, width }, i) => (
+            <th key={i} scope="col" style={{ width }}>
               {title}
             </th>
           ))}
