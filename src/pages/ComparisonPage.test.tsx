@@ -66,6 +66,7 @@ beforeEach(() => {
     { id: 7, name: "Ailier", comment: null },
   ]);
   vi.mocked(api.getGrid).mockResolvedValue(grid);
+  vi.mocked(api.listCategories).mockResolvedValue([]);
   vi.mocked(api.listSources).mockResolvedValue([
     { id: 1, name: "Saisie manuelle", builtIn: true, valueCount: 0 },
     { id: 2, name: "Wyscout", builtIn: false, valueCount: 0 },

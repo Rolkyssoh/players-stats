@@ -1,7 +1,7 @@
 import type { Position } from "../types";
 import { nameKey } from "../text";
 
-/** Place des postes d'origine sur le terrain, en % (attaque vers le haut). */
+/** Place des postes connus sur le terrain, en % (attaque vers le haut). */
 const SPOTS: Record<string, { x: number; y: number }> = {
   buteur: { x: 50, y: 11 },
   ailier: { x: 19, y: 19 },
@@ -9,7 +9,9 @@ const SPOTS: Record<string, { x: number; y: number }> = {
   "milieu central": { x: 50, y: 47 },
   "milieu defensif": { x: 50, y: 63 },
   lateral: { x: 19, y: 73 },
-  "defenseur central": { x: 50, y: 86 },
+  "defenseur central": { x: 50, y: 85 },
+  gardien: { x: 50, y: 95 },
+  "gardien de but": { x: 50, y: 95 },
 };
 
 interface Props {

@@ -66,6 +66,8 @@ beforeEach(() => {
   };
   vi.mocked(api.listPositions).mockResolvedValue([striker, winger]);
   vi.mocked(api.getGrid).mockResolvedValue(grid);
+  vi.mocked(api.listImportProfiles).mockResolvedValue([]);
+  vi.mocked(api.listCategories).mockResolvedValue([]);
   vi.mocked(api.listSources).mockResolvedValue([
     { id: MANUAL, name: "Saisie manuelle", builtIn: true, valueCount: 0 },
     { id: WYSCOUT, name: "Wyscout", builtIn: false, valueCount: 2 },
@@ -254,6 +256,7 @@ test("SO-01 : crée une source et n'offre pas de supprimer une source utilisée"
   vi.mocked(api.saveSource).mockResolvedValue(3);
   render(<App />);
   await click("button", "Référentiels");
+  await click("tab", "Sources");
   await screen.findByRole("cell", { name: "Wyscout" });
   expect(screen.queryByRole("button", { name: "Supprimer" })).toBeNull();
   await click("button", "Nouvelle source");

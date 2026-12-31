@@ -1,10 +1,15 @@
 pub mod backup;
+pub mod categories;
 pub mod grid;
+pub mod importances;
 mod migrations;
+pub mod names;
 pub mod observations;
 pub mod players;
+pub mod positions;
 mod seed;
 pub mod sources;
+pub mod statistics;
 
 use std::{
     path::{Path, PathBuf},

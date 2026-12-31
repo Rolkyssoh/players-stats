@@ -66,3 +66,45 @@ pub fn save_comment(conn: &Connection, position_id: i64, comment: &str) -> Resul
         _ => Ok(comment.map(str::to_owned)),
     }
 }
+
+const RADAR_MAX: i64 = 12;
+
+/// Ajoute une statistique à la grille, ou change son importance et sa place au radar
+/// (GG-05, GG-06, GG-10).
+pub fn set_statistic(
+    conn: &Connection,
+    position_id: i64,
+    statistic_id: i64,
+    importance_id: i64,
+    radar_default: bool,
+) -> Result<()> {
+    if radar_default {
+        let others: i64 = conn.query_row(
+            "SELECT count(*) FROM position_statistic ps JOIN statistic s ON s.id = ps.statistic_id
+              WHERE ps.position_id = ?1 AND ps.statistic_id <> ?2 AND ps.radar_default AND NOT s.archived",
+            [position_id, statistic_id],
+            |r| r.get(0),
+        )?;
+        if others >= RADAR_MAX {
+            return Err(AppError::Conflict(format!(
+                "Le radar est limité à {RADAR_MAX} statistiques. Retirez-en une d’abord."
+            )));
+        }
+    }
+    conn.execute(
+        "INSERT INTO position_statistic (position_id, statistic_id, importance_id, radar_default)
+         VALUES (?1, ?2, ?3, ?4)
+         ON CONFLICT DO UPDATE SET importance_id = excluded.importance_id, radar_default = excluded.radar_default",
+        params![position_id, statistic_id, importance_id, radar_default],
+    )?;
+    Ok(())
+}
+
+/// Retire une statistique de la grille ; les valeurs saisies sont conservées (GG-07).
+pub fn remove_statistic(conn: &Connection, position_id: i64, statistic_id: i64) -> Result<()> {
+    conn.execute(
+        "DELETE FROM position_statistic WHERE position_id = ?1 AND statistic_id = ?2",
+        [position_id, statistic_id],
+    )?;
+    Ok(())
+}

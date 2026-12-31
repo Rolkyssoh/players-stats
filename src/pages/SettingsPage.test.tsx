@@ -75,7 +75,7 @@ test("montre pourquoi un fichier est refusé", async () => {
 test("propose les copies automatiques", async () => {
   vi.mocked(api.getStorage).mockResolvedValue({
     ...storage,
-    copies: [{ path: "/donnees/c.db", date: "2026-12-30-234918", summary: { players: 3, observations: 4 } }],
+    copies: [{ path: "/donnees/c.db", date: "2026-12-30-234918", reason: "import", summary: { players: 3, observations: 4 } }],
   });
   vi.mocked(api.restoreBackup).mockResolvedValue();
   await open();

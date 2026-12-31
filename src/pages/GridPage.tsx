@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { getGrid, listPositions } from "../api";
 import { AppError } from "../api/error";
+import { GridEditor } from "../components/grid/GridEditor";
+import { PositionActions } from "../components/grid/PositionActions";
 import { GridTable } from "../components/GridTable";
 import { PitchPicker } from "../components/PitchPicker";
 import { PositionComment } from "../components/PositionComment";
@@ -15,26 +17,30 @@ function options(statistics: GridStatistic[], id: "categoryId" | "importanceId",
   return [...new Map(statistics.map((s) => [s[id], s[name]]))];
 }
 
-export function GridPage() {
+export function GridPage({ onOpenCatalogue }: { onOpenCatalogue: () => void }) {
   const [positions, setPositions] = useState<Position[] | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [grid, setGrid] = useState<Grid | null>(null);
   const [filter, setFilter] = useState(NO_FILTER);
+  const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const collapse = useCollapse();
   const leave = useLeave();
 
-  useEffect(() => {
-    listPositions()
-      .then((list) => {
-        setPositions(list);
-        setSelectedId(list[0]?.id ?? null);
-      })
-      .catch((e) => setError(AppError.from(e).message));
+  const loadPositions = useCallback(async (selectId: number | null) => {
+    try {
+      const list = await listPositions();
+      setPositions(list);
+      setSelectedId((list.find((p) => p.id === selectId) ?? list[0])?.id ?? null);
+      setError(null);
+    } catch (e) {
+      setError(AppError.from(e).message);
+    }
   }, []);
+  useEffect(() => void loadPositions(null), [loadPositions]);
 
   useEffect(() => {
-    if (selectedId === null) return;
+    if (selectedId === null) return setGrid(null);
     let stale = false; // une réponse tardive ne remplace pas le poste choisi depuis
     getGrid(selectedId)
       .then((g) => {
@@ -46,7 +52,8 @@ export function GridPage() {
     return () => {
       stale = true;
     };
-  }, [selectedId]);
+    // `positions` : un poste renommé garde son identifiant.
+  }, [selectedId, positions]);
 
   const all = useMemo(() => grid?.statistics ?? [], [grid]);
   const visible = useMemo(() => {
@@ -59,6 +66,9 @@ export function GridPage() {
     );
   }, [all, filter]);
 
+  // Une recherche montre tous ses résultats, même dans un groupe replié.
+  const shownCollapse = filter.search.trim() ? undefined : collapse;
+
   return (
     <main className="split-page">
       <aside className="side-panel">
@@ -67,6 +77,14 @@ export function GridPage() {
             positions={positions}
             selectedId={selectedId}
             onSelect={(id) => leave(() => setSelectedId(id))}
+          />
+        )}
+        {positions && (
+          <PositionActions
+            positions={positions}
+            current={positions.find((p) => p.id === selectedId)}
+            onChanged={loadPositions}
+            onError={setError}
           />
         )}
         {grid && (
@@ -84,7 +102,9 @@ export function GridPage() {
             {error}
           </p>
         )}
-        {positions?.length === 0 && <p className="empty">Aucun poste enregistré.</p>}
+        {positions?.length === 0 && (
+          <p className="empty">Aucun poste. Créez-en un pour composer sa grille.</p>
+        )}
         {grid && (
           <>
             <header className="page-header">
@@ -92,9 +112,26 @@ export function GridPage() {
                 <h1>{grid.position.name}</h1>
                 <p role="status">
                   {visible.length === all.length
-                    ? `${all.length} statistiques`
+                    ? `${all.length} ${all.length > 1 ? "statistiques" : "statistique"}`
                     : `${visible.length} sur ${all.length} statistiques`}
                 </p>
+                <div className="button-row">
+                  <button
+                    type="button"
+                    className="button small"
+                    aria-pressed={editing}
+                    onClick={() => setEditing(!editing)}
+                  >
+                    {editing ? "Terminer" : "Modifier la grille"}
+                  </button>
+                  <button
+                    type="button"
+                    className="button small"
+                    onClick={() => leave(onOpenCatalogue)}
+                  >
+                    Catalogue
+                  </button>
+                </div>
               </div>
               <div className="filters">
                 <label>
@@ -135,13 +172,24 @@ export function GridPage() {
                 </label>
               </div>
             </header>
-            {visible.length > 0 ? (
-              // Une recherche montre tous ses résultats, même dans un groupe replié.
-              <GridTable
-                statistics={visible}
-                collapse={filter.search.trim() ? undefined : collapse}
+            {editing ? (
+              <GridEditor
+                key={grid.position.id}
+                grid={grid}
+                visible={visible}
+                collapse={shownCollapse}
+                onChanged={async () => setGrid(await getGrid(grid.position.id))}
               />
             ) : (
+              visible.length > 0 && <GridTable statistics={visible} collapse={shownCollapse} />
+            )}
+            {all.length === 0 && !editing && (
+              <p className="empty">
+                Cette grille est vide. Utilisez « Modifier la grille » pour y ajouter des
+                statistiques.
+              </p>
+            )}
+            {all.length > 0 && visible.length === 0 && (
               <p className="empty">
                 Aucune statistique ne correspond.{" "}
                 <button type="button" className="button" onClick={() => setFilter(NO_FILTER)}>

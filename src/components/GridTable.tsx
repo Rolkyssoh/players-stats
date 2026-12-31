@@ -1,9 +1,7 @@
 import type { GridStatistic } from "../types";
+import { BEST, KIND } from "./grid/StatisticFields";
 import { LevelTable } from "./LevelTable";
 import type { Collapse } from "./useCollapse";
-
-const KIND = { volume: "Volume", percent: "Pourcentage" };
-const BEST = { higher: "Haute", lower: "Basse", neutral: "Neutre" };
 
 interface Props {
   statistics: GridStatistic[];

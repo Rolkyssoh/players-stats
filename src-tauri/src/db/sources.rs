@@ -81,7 +81,8 @@ pub fn delete(conn: &mut Connection, id: i64) -> Result<()> {
     }
     if used {
         return Err(AppError::Conflict(
-            "Cette source est utilisée par des valeurs : elle ne peut pas être supprimée.".into(),
+            "Cette source est utilisée par des valeurs ou un format d’import : elle ne peut pas être supprimée."
+                .into(),
         ));
     }
     tx.execute("DELETE FROM source WHERE id = ?1", [id])?;

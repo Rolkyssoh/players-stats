@@ -60,6 +60,14 @@ pub fn get(conn: &Connection, id: i64) -> Result<Player> {
 }
 
 pub fn save(conn: &mut Connection, input: &PlayerInput) -> Result<i64> {
+    let tx = conn.transaction()?;
+    let id = save_in(&tx, input)?;
+    tx.commit()?;
+    Ok(id)
+}
+
+/// Comme `save`, dans la transaction de l'appelant.
+pub fn save_in(tx: &Connection, input: &PlayerInput) -> Result<i64> {
     let name = clean(&input.name);
     if name.is_empty() {
         return Err(AppError::invalid("name", "Indiquez le nom du joueur."));
@@ -67,7 +75,6 @@ pub fn save(conn: &mut Connection, input: &PlayerInput) -> Result<i64> {
     let club = input.club.as_deref().map(clean).filter(|c| !c.is_empty());
     let birth_date = input.birth_date.as_deref().map(str::trim).filter(|d| !d.is_empty());
 
-    let tx = conn.transaction()?;
     let position_exists: bool = tx.query_row(
         "SELECT EXISTS (SELECT 1 FROM position WHERE id = ?1)",
         [input.position_id],
@@ -116,7 +123,6 @@ pub fn save(conn: &mut Connection, input: &PlayerInput) -> Result<i64> {
             tx.last_insert_rowid()
         }
     };
-    tx.commit()?;
     Ok(id)
 }
 

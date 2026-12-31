@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::{
     error::{AppError, Result},
@@ -52,7 +52,7 @@ pub fn list(conn: &Connection, player_id: i64) -> Result<Vec<Observation>> {
 }
 
 /// Accepte `2026`, `2025-2026` et `2025/2026`.
-fn parse_season(raw: &str) -> Option<String> {
+pub fn parse_season(raw: &str) -> Option<String> {
     let year = |s: &str| {
         let digits = s.len() == 4 && s.bytes().all(|b| b.is_ascii_digit());
         digits.then(|| s.parse::<u32>().ok()).flatten().filter(|y| (1900..=2100).contains(y))
@@ -66,6 +66,14 @@ fn parse_season(raw: &str) -> Option<String> {
 }
 
 pub fn save(conn: &mut Connection, input: &ObservationInput) -> Result<i64> {
+    let tx = conn.transaction()?;
+    let id = save_in(&tx, input)?;
+    tx.commit()?;
+    Ok(id)
+}
+
+/// Comme `save`, dans la transaction de l'appelant.
+pub fn save_in(tx: &Connection, input: &ObservationInput) -> Result<i64> {
     let season = parse_season(&input.season).ok_or_else(|| {
         AppError::invalid("season", "Indiquez une saison comme 2026 ou 2025-2026.")
     })?;
@@ -75,7 +83,6 @@ pub fn save(conn: &mut Connection, input: &ObservationInput) -> Result<i64> {
     let competition = clean(&input.competition);
     let competition_key = name_key(&competition);
 
-    let tx = conn.transaction()?;
     let duplicate: bool = tx.query_row(
         "SELECT EXISTS (SELECT 1 FROM observation
                          WHERE player_id = ?1 AND season = ?2 AND competition_key = ?3
@@ -115,13 +122,12 @@ pub fn save(conn: &mut Connection, input: &ObservationInput) -> Result<i64> {
         }
     };
     for value in &input.values {
-        save_value(&tx, id, value)?;
+        save_value(tx, id, value)?;
     }
-    tx.commit()?;
     Ok(id)
 }
 
-fn save_value(tx: &Transaction, observation_id: i64, input: &StatValueInput) -> Result<()> {
+fn save_value(tx: &Connection, observation_id: i64, input: &StatValueInput) -> Result<()> {
     let Some(value) = input.value else {
         tx.execute(
             "DELETE FROM stat_value WHERE observation_id = ?1 AND statistic_id = ?2",

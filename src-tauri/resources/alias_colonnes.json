@@ -1,0 +1,53 @@
+{
+  "fields": {
+    "name": ["player", "player name", "joueur", "nom", "nom du joueur", "name"],
+    "club": ["team", "club", "equipe", "squad"],
+    "birth_date": ["birth date", "date of birth", "birthday", "birthdate", "date de naissance", "naissance", "ne le"],
+    "season": ["season", "saison"],
+    "competition": ["competition", "league", "championnat", "ligue"],
+    "minutes": ["minutes played", "minutes jouees", "minutes", "min", "mins", "temps de jeu"]
+  },
+  "volumes": {
+    "Buts": ["goals", "but"],
+    "xG": ["expected goals", "buts attendus"],
+    "Passes décisives": ["assists", "passe decisive"],
+    "xA": ["expected assists", "passes decisives attendues"],
+    "Duels défensifs joués": ["defensive duels", "duels defensifs"],
+    "Duels aériens joués": ["aerial duels", "duels aeriens"],
+    "Tacles glissés": ["sliding tackles"],
+    "Interceptions": ["interception"],
+    "Tirs contrés": ["shots blocked", "tirs bloques"],
+    "Fautes": ["fouls", "fouls committed", "fautes commises"],
+    "Cartons jaunes": ["yellow cards"],
+    "Cartons rouges": ["red cards"],
+    "Ballons touchés": ["touches"],
+    "Touches de balle dans la surface de réparation": ["touches in box", "touches in penalty area", "touches de balle dans la surface", "touches dans la surface"],
+    "Dribbles tentés": ["dribbles"],
+    "Duels offensifs joués": ["offensive duels", "duels offensifs"],
+    "Accélérations balle au pied": ["accelerations"],
+    "Fautes subies": ["fouls suffered", "fouls won"],
+    "Tirs tentés": ["shots", "tirs"],
+    "Passes tentées": ["passes"],
+    "Passes vers l’avant tentées": ["forward passes", "passes vers l'avant", "passes en avant"],
+    "Passes longues tentées": ["long passes", "passes longues"],
+    "Centres tentés": ["crosses", "centres"],
+    "Buts de la tête": ["head goals", "headed goals"],
+    "Passes progressives": ["progressive passes"],
+    "Courses progressives": ["progressive runs"],
+    "Passes dans le tiers adverse tentées": ["passes to final third", "passes dans le tiers adverse", "passes dans le dernier tiers"],
+    "Passes précédant un tir": ["shot assists"],
+    "Seconde passe décisive": ["second assists", "secondes passes decisives"]
+  },
+  "percents": {
+    "% Duels défensifs gagnés": ["defensive duels won"],
+    "% Duels aériens gagnés": ["aerial duels won"],
+    "% Dribbles réussis": ["successful dribbles"],
+    "% Duels offensifs gagnés": ["offensive duels won"],
+    "% Tirs cadrés": ["shots on target"],
+    "% Passes réussies": ["accurate passes", "passes precises"],
+    "% Passes vers l’avant réussies": ["accurate forward passes", "passes en avant precises"],
+    "% Passes longues réussies": ["accurate long passes", "passes longues precises"],
+    "% Centres réussis": ["accurate crosses", "centres precis"],
+    "% Passes réussies dans le tiers adverse": ["accurate passes to final third", "passes dans le tiers adverse reussies", "passes precises dans le dernier tiers"]
+  }
+}

@@ -10,7 +10,7 @@ vi.mock("../api");
 
 const GridPage = () => (
   <UnsavedProvider>
-    <Page />
+    <Page onOpenCatalogue={() => {}} />
   </UnsavedProvider>
 );
 

@@ -24,6 +24,8 @@ pub enum AppError {
     #[error("{0}")]
     Backup(&'static str),
     #[error("{0}")]
+    Import(String),
+    #[error("{0}")]
     Unavailable(String),
 }
 

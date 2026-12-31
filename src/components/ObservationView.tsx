@@ -52,6 +52,11 @@ export function ObservationView({ grid, observation, sources, collapse, onEdit, 
           </button>
         </div>
       </header>
+      {grid.statistics.length === 0 && (
+        <p className="empty">
+          La grille du poste {grid.position.name} est vide. Ajoutez-y des statistiques dans Grille.
+        </p>
+      )}
       <LevelTable
         statistics={grid.statistics}
         columns={[

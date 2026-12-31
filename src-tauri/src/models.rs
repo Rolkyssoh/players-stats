@@ -1,5 +1,10 @@
 use serde::{Deserialize, Serialize};
 
+use crate::import::{
+    ColumnMapping,
+    read::{Decimal, Encoding},
+};
+
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Position {
@@ -135,13 +140,15 @@ pub struct BackupSummary {
     pub observations: i64,
 }
 
-/// Copie gardée automatiquement avant une restauration.
+/// Copie gardée automatiquement avant une restauration ou un import.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AutomaticCopy {
     pub path: String,
     /// `AAAA-MM-JJ-HHMMSS`, heure locale.
     pub date: String,
+    /// `restore` ou `import`.
+    pub reason: &'static str,
     pub summary: BackupSummary,
 }
 
@@ -160,4 +167,95 @@ pub struct Storage {
 pub struct ChosenBackup {
     pub path: String,
     pub summary: BackupSummary,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Statistic {
+    pub id: i64,
+    pub name: String,
+    pub kind: String,
+}
+
+/// Association de colonnes mémorisée pour une source (IV-03).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportProfile {
+    pub id: i64,
+    pub source_id: i64,
+    pub name: String,
+    pub column_count: i64,
+}
+
+/// Fichier lu, avec l'association de colonnes proposée.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportFile {
+    pub file_name: String,
+    pub sheets: Vec<String>,
+    pub sheet: Option<String>,
+    pub delimiter: Option<char>,
+    pub encoding: Option<Encoding>,
+    pub decimal: Decimal,
+    pub headers: Vec<String>,
+    /// Premières lignes, telles que lues.
+    pub sample: Vec<Vec<String>>,
+    pub row_count: usize,
+    /// Profil reconnu ; sinon `columns` est une simple proposition.
+    pub profile: Option<ImportProfile>,
+    pub columns: Vec<ColumnMapping>,
+}
+
+/// Statistique du catalogue, avec son usage.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CatalogueStatistic {
+    pub id: i64,
+    pub name: String,
+    pub kind: String,
+    pub direction: String,
+    pub category_id: i64,
+    pub category: String,
+    pub archived: bool,
+    pub grid_count: i64,
+    pub value_count: i64,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StatisticInput {
+    pub id: Option<i64>,
+    pub name: String,
+    pub category_id: i64,
+    pub kind: String,
+    pub direction: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Category {
+    pub id: i64,
+    pub name: String,
+    /// Statistiques de la catégorie, archivées comprises.
+    pub statistic_count: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Importance {
+    pub id: i64,
+    pub name: String,
+    pub color: String,
+    /// Replié par défaut sur les fiches.
+    pub hidden: bool,
+    pub usage_count: i64,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportanceInput {
+    pub id: Option<i64>,
+    pub name: String,
+    pub color: String,
+    pub hidden: bool,
 }

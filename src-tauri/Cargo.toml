@@ -22,6 +22,10 @@ serde_json = "1"
 rusqlite = { version = "0.44", features = ["bundled", "backup"] }
 thiserror = "2"
 unicode-normalization = "0.1"
+# Lecture des fichiers importés : classeurs Excel et CSV, y compris les anciens encodages Windows.
+calamine = "0.41"
+csv = "1"
+encoding_rs = "0.8"
 
 [dev-dependencies]
 tempfile = "3"

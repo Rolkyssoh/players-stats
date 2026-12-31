@@ -16,8 +16,33 @@ use crate::{
 };
 
 const COPIES_DIR: &str = "sauvegardes";
-const COPY_PREFIX: &str = "avant-restauration-";
-const LISTED_COPIES: usize = 10;
+/// Copies gardées pour chaque type ; les plus anciennes sont supprimées.
+const KEPT_COPIES: usize = 10;
+
+/// Opération qui a déclenché une copie automatique.
+#[derive(Clone, Copy)]
+enum Before {
+    Restore,
+    Import,
+}
+
+impl Before {
+    const ALL: [Self; 2] = [Self::Restore, Self::Import];
+
+    fn prefix(self) -> &'static str {
+        match self {
+            Self::Restore => "avant-restauration-",
+            Self::Import => "avant-import-",
+        }
+    }
+
+    fn reason(self) -> &'static str {
+        match self {
+            Self::Restore => "restore",
+            Self::Import => "import",
+        }
+    }
+}
 
 const NOT_A_BACKUP: AppError =
     AppError::Backup("Ce fichier n’est pas une sauvegarde de Fiches joueurs.");
@@ -106,12 +131,12 @@ impl Database {
         self.path.with_file_name(COPIES_DIR)
     }
 
-    /// Nom encore libre pour une copie automatique : deux restaurations dans la même
-    /// seconde ne doivent pas s'écraser.
-    fn new_copy_path(&self) -> Result<PathBuf> {
+    /// Nom encore libre pour une copie automatique : deux copies de la même seconde ne
+    /// doivent pas s'écraser.
+    fn new_copy_path(&self, before: Before) -> Result<PathBuf> {
         let dir = self.copies_dir();
         fs::create_dir_all(&dir)?;
-        let name = format!("{COPY_PREFIX}{}", timestamp()?);
+        let name = format!("{}{}", before.prefix(), timestamp()?);
         let mut path = dir.join(format!("{name}.db"));
         let mut n = 2;
         while path.exists() {
@@ -142,6 +167,7 @@ impl Database {
         let prepared = sibling(&self.path, ".restauration");
         let result = self.replace_with(source, &prepared);
         let _ = fs::remove_file(&prepared);
+        self.prune(Before::Restore);
         result
     }
 
@@ -155,7 +181,7 @@ impl Database {
             return Err(DAMAGED);
         }
 
-        let copy = self.new_copy_path()?;
+        let copy = self.new_copy_path(Before::Restore)?;
         let mut current = self.lock();
         match current.as_mut() {
             Ok(conn) => {
@@ -175,27 +201,57 @@ impl Database {
         Ok(())
     }
 
-    /// Copies gardées avant chaque restauration, de la plus récente à la plus ancienne.
-    pub fn automatic_copies(&self) -> Vec<AutomaticCopy> {
+    /// Exécute un import après une copie des données. Si l'import échoue, rien n'a changé :
+    /// la copie devenue inutile est retirée.
+    pub fn import<T>(&self, run: impl FnOnce(&mut Connection) -> Result<T>) -> Result<T> {
+        let copy = self.new_copy_path(Before::Import)?;
+        let result = self.with(|conn| {
+            write_copy(conn, &copy)?;
+            run(conn)
+        });
+        if result.is_err() {
+            let _ = fs::remove_file(&copy);
+        }
+        self.prune(Before::Import);
+        result
+    }
+
+    /// Copies d'un type, de la plus récente à la plus ancienne, avec leur date.
+    fn copies(&self, before: Before) -> Vec<(String, PathBuf)> {
         let Ok(entries) = fs::read_dir(self.copies_dir()) else {
             return Vec::new();
         };
-        let mut paths: Vec<_> = entries
+        let mut copies: Vec<_> = entries
             .flatten()
-            .map(|e| e.path())
-            .filter(|p| p.extension().is_some_and(|e| e == "db"))
+            .filter_map(|e| {
+                let name = e.file_name().into_string().ok()?;
+                let date = name.strip_prefix(before.prefix())?.strip_suffix(".db")?;
+                Some((date.to_owned(), e.path()))
+            })
             .collect();
-        paths.sort();
-        paths
+        copies.sort();
+        copies.reverse();
+        copies
+    }
+
+    fn prune(&self, before: Before) {
+        for (_, path) in self.copies(before).into_iter().skip(KEPT_COPIES) {
+            let _ = fs::remove_file(path);
+        }
+    }
+
+    /// Copies gardées avant chaque restauration ou import, de la plus récente à la plus ancienne.
+    pub fn automatic_copies(&self) -> Vec<AutomaticCopy> {
+        let mut copies: Vec<_> = Before::ALL
             .into_iter()
-            .rev()
-            .take(LISTED_COPIES)
-            .filter_map(|path| {
-                let date = path.file_stem()?.to_str()?.strip_prefix(COPY_PREFIX)?.to_string();
+            .flat_map(|before| self.copies(before).into_iter().map(move |c| (c, before.reason())))
+            .filter_map(|((date, path), reason)| {
                 // Une base illisible mise de côté ne peut pas être restaurée : on ne la propose pas.
                 let summary = inspect(&path).ok()?;
-                Some(AutomaticCopy { path: path.to_str()?.to_string(), date, summary })
+                Some(AutomaticCopy { path: path.to_str()?.to_string(), date, reason, summary })
             })
-            .collect()
+            .collect();
+        copies.sort_by(|a, b| b.date.cmp(&a.date));
+        copies
     }
 }

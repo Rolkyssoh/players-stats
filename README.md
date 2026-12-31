@@ -33,7 +33,9 @@ installation sans connexion.
 | `src/values.ts` | conversions par 90 minutes ou total, lecture des nombres |
 | `src-tauri/src/db` | base SQLite, migrations, requêtes |
 | `src-tauri/migrations` | schéma, un fichier SQL par version |
+| `src-tauri/src/import` | lecture des fichiers, reconnaissance des colonnes, aperçu et import |
 | `src-tauri/resources` | grille initiale (annexes A, B et C du cahier des charges) |
+| `src-tauri/resources/alias_colonnes.json` | noms de colonnes reconnus à l’import, en français et en anglais |
 
 ## Base de données
 
@@ -46,8 +48,9 @@ de l'utilisateur :
 Avant chaque restauration, les données actuelles sont copiées dans le sous-dossier
 `sauvegardes`. Ces copies ne sont jamais supprimées automatiquement.
 
-L'écran Paramètres enregistre et restaure une sauvegarde. Avant chaque restauration, les
-données remplacées sont copiées dans le dossier `sauvegardes`, à côté de la base.
+L'écran Paramètres enregistre et restaure une sauvegarde. Avant chaque restauration et
+chaque import, les données sont copiées dans le dossier `sauvegardes`, à côté de la base.
+Les 10 dernières copies de chaque type sont gardées.
 
 Une migration publiée ne se modifie plus : ajouter un fichier dans `migrations` et une
 entrée à la fin de `MIGRATIONS` dans `src-tauri/src/db/migrations.rs`.

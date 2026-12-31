@@ -5,7 +5,12 @@ import { PlayerForm } from "../components/PlayerForm";
 import { nameKey } from "../text";
 import type { PlayerSummary, Position } from "../types";
 
-export function PlayersPage({ onOpen }: { onOpen: (id: number) => void }) {
+interface Props {
+  onOpen: (id: number) => void;
+  onImport: () => void;
+}
+
+export function PlayersPage({ onOpen, onImport }: Props) {
   const [players, setPlayers] = useState<PlayerSummary[] | null>(null);
   const [positions, setPositions] = useState<Position[]>([]);
   const [search, setSearch] = useState("");
@@ -31,10 +36,15 @@ export function PlayersPage({ onOpen }: { onOpen: (id: number) => void }) {
     );
   }, [players, search, positionId]);
 
-  const create = (
-    <button type="button" className="button primary" onClick={() => setCreating(true)}>
-      Nouveau joueur
-    </button>
+  const actions = (
+    <div className="button-row">
+      <button type="button" className="button" onClick={onImport}>
+        Importer des valeurs
+      </button>
+      <button type="button" className="button primary" onClick={() => setCreating(true)}>
+        Nouveau joueur
+      </button>
+    </div>
   );
 
   return (
@@ -47,8 +57,10 @@ export function PlayersPage({ onOpen }: { onOpen: (id: number) => void }) {
       {players?.length === 0 && (
         <div className="empty">
           <h1>Joueurs</h1>
-          <p>Aucun joueur pour l’instant. Créez une première fiche pour saisir ses statistiques.</p>
-          {create}
+          <p>
+            Aucun joueur pour l’instant. Créez une première fiche, ou importez un fichier Excel ou CSV.
+          </p>
+          {actions}
         </div>
       )}
       {players && players.length > 0 && (
@@ -78,7 +90,7 @@ export function PlayersPage({ onOpen }: { onOpen: (id: number) => void }) {
                   ))}
                 </select>
               </label>
-              {create}
+              {actions}
             </div>
           </header>
           {visible.length > 0 ? (

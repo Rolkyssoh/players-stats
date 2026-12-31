@@ -111,17 +111,19 @@ export function SettingsPage({ onRestored }: { onRestored: () => void }) {
           <h2>Restaurer</h2>
           <p>
             Remplace toutes les données par celles d’une sauvegarde : joueurs, grilles, commentaires et
-            sources. Vos données actuelles sont copiées avant, au cas où.
+            sources. Une copie automatique est faite avant chaque restauration et chaque import ; les 10
+            dernières de chaque sont gardées ici.
           </p>
           <button type="button" className="button" disabled={busy} onClick={choose}>
             Choisir une sauvegarde
           </button>
           {storage && storage.copies.length > 0 && (
             <table className="list-table static">
-              <caption className="sr-only">Copies faites avant chaque restauration</caption>
+              <caption className="sr-only">Copies automatiques</caption>
               <thead>
                 <tr>
                   <th scope="col">Copie automatique du</th>
+                  <th scope="col">Faite avant</th>
                   <th scope="col">Contenu</th>
                   <th scope="col">Action</th>
                 </tr>
@@ -130,6 +132,7 @@ export function SettingsPage({ onRestored }: { onRestored: () => void }) {
                 {storage.copies.map((copy) => (
                   <tr key={copy.path}>
                     <td className="name">{formatCopyDate(copy.date)}</td>
+                    <td>{copy.reason === "import" ? "Un import" : "Une restauration"}</td>
                     <td>{describe(copy.summary)}</td>
                     <td>
                       <button
