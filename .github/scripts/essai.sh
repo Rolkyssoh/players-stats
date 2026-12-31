@@ -62,7 +62,10 @@ case $systeme in
     hdiutil detach "$point" -quiet
     application="$HOME/Applications/Fiches joueurs.app"
     codesign --verify --deep --strict "$application"
-    lipo -archs "$application/Contents/MacOS/fiches-joueurs"
+    # Le même fichier doit convenir aux Mac Intel et à puce Apple.
+    processeurs=$(lipo -archs "$application/Contents/MacOS/fiches-joueurs")
+    echo "Processeurs : $processeurs"
+    [[ $processeurs == *x86_64* && $processeurs == *arm64* ]]
     "$application/Contents/MacOS/fiches-joueurs" >essai/macos.log 2>&1 &
     attendre_base "$HOME/Library/Application Support/$identifiant/fiches-joueurs.db" $!
     screencapture -x essai/macos.png || true
