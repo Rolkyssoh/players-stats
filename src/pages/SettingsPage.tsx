@@ -155,6 +155,7 @@ export function SettingsPage({ onRestored }: { onRestored: () => void }) {
           <section>
             <h2>Emplacement des données</h2>
             <p className="path">{storage.path}</p>
+            <p className="field-hint">Fiches joueurs, version {storage.version}</p>
           </section>
         )}
       </div>

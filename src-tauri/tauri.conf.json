@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Fiches joueurs",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "identifier": "com.fichesjoueurs.desktop",
   "build": {
     "beforeDevCommand": "pnpm dev",
@@ -45,6 +45,12 @@
       "wix": {
         "language": "fr-FR"
       }
+    },
+    "category": "Sports",
+    "shortDescription": "Fiches et comparaison de joueurs de football",
+    "longDescription": "Application hors ligne pour noter les statistiques de joueurs de football par poste, les importer et les comparer.",
+    "macOS": {
+      "signingIdentity": "-"
     }
   },
   "mainBinaryName": "fiches-joueurs"

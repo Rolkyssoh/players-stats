@@ -9,6 +9,7 @@ import { SettingsPage } from "./SettingsPage";
 vi.mock("../api");
 
 const storage: Storage = {
+  version: "1.0.0",
   path: "/donnees/fiches-joueurs.db",
   summary: { players: 1, observations: 2 },
   copies: [],
@@ -25,6 +26,7 @@ beforeEach(() => {
 async function open() {
   render(<SettingsPage onRestored={onRestored} />);
   await screen.findByText("/donnees/fiches-joueurs.db");
+  expect(screen.getByText("Fiches joueurs, version 1.0.0")).toBeVisible();
 }
 
 test("enregistre une sauvegarde et dit où elle est", async () => {

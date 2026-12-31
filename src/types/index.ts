@@ -106,6 +106,7 @@ export interface AutomaticCopy {
 }
 
 export interface Storage {
+  version: string;
   path: string;
   /** `null` si la base actuelle est illisible. */
   summary: BackupSummary | null;

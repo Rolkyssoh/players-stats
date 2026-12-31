@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use tauri::{State, WebviewWindow};
+use tauri::{AppHandle, State, WebviewWindow};
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder, FilePath};
 
 use crate::{
@@ -27,8 +27,13 @@ fn display(path: &Path) -> String {
 }
 
 #[tauri::command]
-pub fn get_storage(db: State<Database>) -> Storage {
-    Storage { path: display(db.path()), summary: db.summary().ok(), copies: db.automatic_copies() }
+pub fn get_storage(app: AppHandle, db: State<Database>) -> Storage {
+    Storage {
+        version: app.package_info().version.to_string(),
+        path: display(db.path()),
+        summary: db.summary().ok(),
+        copies: db.automatic_copies(),
+    }
 }
 
 /// Demande où enregistrer la sauvegarde. Renvoie son emplacement, ou rien si l'utilisateur annule.

@@ -3,6 +3,9 @@
 Application de bureau hors ligne pour analyser et comparer des joueurs de football.
 Tauri 2, React, TypeScript, Rust et SQLite.
 
+- [Télécharger l'application](https://github.com/Rolkyssoh/players-stats/releases)
+- [Guide utilisateur](docs/GUIDE.md)
+
 ## Prérequis
 
 - Node 20.19 ou plus récent
@@ -20,8 +23,18 @@ pnpm test:rust      # tests de la base et des règles
 pnpm tauri build    # créer l'installateur du système courant
 ```
 
-L'installateur Windows se construit sous Windows. Il embarque WebView2 pour une
-installation sans connexion.
+## Installateurs
+
+Chaque push sur `main` lance les tests sous Linux, Windows et macOS, puis publie les
+installateurs des trois systèmes sur la page
+[Releases](https://github.com/Rolkyssoh/players-stats/releases). Rien n'est publié si un système
+échoue. Le travail est décrit dans `.github/workflows/installateurs.yml`.
+
+La version est `1.0.<numéro du job>`. Pour passer à 1.1, changer `VERSION` dans ce fichier.
+
+L'installateur Windows embarque WebView2, pour une installation sans connexion. Les installateurs
+ne sont pas signés : Windows et macOS affichent un avertissement au premier lancement, expliqué
+dans le guide.
 
 ## Organisation
 

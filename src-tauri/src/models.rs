@@ -155,6 +155,8 @@ pub struct AutomaticCopy {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Storage {
+    /// Version de l'application installée.
+    pub version: String,
     pub path: String,
     /// Absent si la base actuelle est illisible.
     pub summary: Option<BackupSummary>,

@@ -1,0 +1,7 @@
+# Mêmes fins de ligne partout : les fichiers SQL et JSON sont inclus tels quels dans
+# l'application, et Windows les convertirait sinon en CRLF.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.icns binary
+*.xlsx binary
