@@ -176,11 +176,11 @@ importers:
   .:
     dependencies:
       '@fontsource/barlow':
-        specifier: ^6.0.2
-        version: 6.0.2
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource/barlow-semi-condensed':
-        specifier: ^6.0.2
-        version: 6.0.2
+        specifier: ^6.0.1
+        version: 6.0.1
       '@tauri-apps/api':
         specifier: ^2
         version: 2.13.0
@@ -306,11 +306,11 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource/barlow-semi-condensed@6.0.2':
-    resolution: {integrity: sha512-6nLtkeLUsd61ZJmUHPYlwrBbPi21yDheq0YksgQG7n1afi63d+gg3mwtWfccRrZLown8/r3dkuKIciMftnxMdA==}
+  '@fontsource/barlow-semi-condensed@6.0.1':
+    resolution: {integrity: sha512-tbW/TEKQV400JHtHOIgYiCDXdItyPAUUfBImF1L2LgCkEgMR5HmhASmTAdqXP+Qrsju3yeP7qA/FZ0T4WqIvBw==}
 
-  '@fontsource/barlow@6.0.2':
-    resolution: {integrity: sha512-nHV8hCo9bT3QlJ6Ds6bC1jmGmfBpj12T3zqDV/4wY/ZERx/KsIjndzZtlBUSqEUuLHGyu7GkvqHOH1ypLS08tQ==}
+  '@fontsource/barlow@6.0.1':
+    resolution: {integrity: sha512-R2Ny0DEvXBv+xsdVCIC9AtH9ywYKYxKXc1pVtFNfv/3WfkMsWTIfS7sb1+qGaJYBxSDDvFv9dbnGw9361CJxXg==}
 
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
@@ -1104,9 +1104,9 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@fontsource/barlow-semi-condensed@6.0.2': {}
+  '@fontsource/barlow-semi-condensed@6.0.1': {}
 
-  '@fontsource/barlow@6.0.2': {}
+  '@fontsource/barlow@6.0.1': {}
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
