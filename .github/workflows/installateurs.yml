@@ -28,15 +28,20 @@ jobs:
         os: [ubuntu-24.04, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/preparer
       - name: Interface
-        run: pnpm build && pnpm test
+        run: |
+          bash .github/scripts/executer.sh pnpm build
+          bash .github/scripts/executer.sh pnpm test
       - name: Rust
-        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+        run: bash .github/scripts/executer.sh cargo test --locked --manifest-path src-tauri/Cargo.toml
 
   installateur:
     name: Installateur ${{ matrix.nom }}
@@ -66,13 +71,13 @@ jobs:
         run: |
           # Le cache peut contenir l'installateur d'une version précédente.
           rm -rf src-tauri/target/release/bundle src-tauri/target/universal-apple-darwin/release/bundle
-          pnpm tauri build --ci ${{ matrix.options }} --config "{\"version\":\"$VERSION\"}"
+          bash .github/scripts/executer.sh pnpm tauri build --ci ${{ matrix.options }} --config "{\"version\":\"$VERSION\"}"
         env:
           NO_STRIP: "true" # l'outil d'AppImage ne sait pas réduire les bibliothèques récentes
       - name: Renommer
         run: bash .github/scripts/rassembler.sh "$VERSION"
       - name: Installer et démarrer l'application
-        run: bash .github/scripts/essai.sh ${{ matrix.nom }}
+        run: bash .github/scripts/executer.sh bash .github/scripts/essai.sh ${{ matrix.nom }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
