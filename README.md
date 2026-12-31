@@ -43,5 +43,11 @@ de l'utilisateur :
 - Linux : `~/.local/share/com.fichesjoueurs.desktop/`
 - Windows : `%APPDATA%\com.fichesjoueurs.desktop\`
 
+Avant chaque restauration, les données actuelles sont copiées dans le sous-dossier
+`sauvegardes`. Ces copies ne sont jamais supprimées automatiquement.
+
+L'écran Paramètres enregistre et restaure une sauvegarde. Avant chaque restauration, les
+données remplacées sont copiées dans le dossier `sauvegardes`, à côté de la base.
+
 Une migration publiée ne se modifie plus : ajouter un fichier dans `migrations` et une
 entrée à la fin de `MIGRATIONS` dans `src-tauri/src/db/migrations.rs`.

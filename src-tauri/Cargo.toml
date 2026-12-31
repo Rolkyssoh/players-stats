@@ -14,10 +14,12 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
+# Fenêtres « Enregistrer sous » et « Ouvrir », appelées depuis Rust seulement.
+tauri-plugin-dialog = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # `bundled` compile SQLite avec l'application : même version sur tous les postes.
-rusqlite = { version = "0.44", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["bundled", "backup"] }
 thiserror = "2"
 unicode-normalization = "0.1"
 

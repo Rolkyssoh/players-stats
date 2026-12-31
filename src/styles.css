@@ -119,14 +119,6 @@ select {
   font-weight: 500;
 }
 
-.nav-item:disabled {
-  color: var(--ink-soft);
-}
-
-.nav-item small {
-  font-size: 12px;
-}
-
 .theme-toggle {
   display: flex;
   align-items: center;
@@ -991,6 +983,38 @@ input[type="checkbox"] {
   height: 17px;
   margin: 2px 0 0;
   accent-color: var(--ink);
+}
+
+/* Paramètres */
+.settings {
+  display: grid;
+  gap: 30px;
+  max-width: 720px;
+}
+
+.settings section {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.settings h2 {
+  font: 600 22px/1.15 "Barlow Semi Condensed", sans-serif;
+}
+
+.settings .list-table {
+  margin-top: 4px;
+}
+
+.path {
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.success {
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: var(--best);
 }
 
 @media (max-width: 1150px) {

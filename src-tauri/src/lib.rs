@@ -8,6 +8,7 @@ use tauri::Manager;
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             // Une base illisible ne doit pas fermer l'application sans explication :
             // l'erreur est gardée et renvoyée par chaque commande à l'interface.
@@ -33,6 +34,10 @@ pub fn run() {
             commands::sources::list_sources,
             commands::sources::save_source,
             commands::sources::delete_source,
+            commands::backup::get_storage,
+            commands::backup::export_backup,
+            commands::backup::choose_backup,
+            commands::backup::restore_backup,
         ])
         .run(tauri::generate_context!())
         .expect("erreur au démarrage de l'application");

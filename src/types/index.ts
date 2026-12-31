@@ -91,3 +91,27 @@ export interface Source {
   builtIn: boolean;
   valueCount: number;
 }
+
+export interface BackupSummary {
+  players: number;
+  observations: number;
+}
+
+export interface AutomaticCopy {
+  path: string;
+  /** `AAAA-MM-JJ-HHMMSS`, heure locale. */
+  date: string;
+  summary: BackupSummary;
+}
+
+export interface Storage {
+  path: string;
+  /** `null` si la base actuelle est illisible. */
+  summary: BackupSummary | null;
+  copies: AutomaticCopy[];
+}
+
+export interface ChosenBackup {
+  path: string;
+  summary: BackupSummary;
+}

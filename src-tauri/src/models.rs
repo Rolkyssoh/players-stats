@@ -126,3 +126,38 @@ pub struct Source {
     pub built_in: bool,
     pub value_count: i64,
 }
+
+/// Contenu d'une base, pour savoir ce qu'on sauvegarde ou restaure.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BackupSummary {
+    pub players: i64,
+    pub observations: i64,
+}
+
+/// Copie gardée automatiquement avant une restauration.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AutomaticCopy {
+    pub path: String,
+    /// `AAAA-MM-JJ-HHMMSS`, heure locale.
+    pub date: String,
+    pub summary: BackupSummary,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Storage {
+    pub path: String,
+    /// Absent si la base actuelle est illisible.
+    pub summary: Option<BackupSummary>,
+    pub copies: Vec<AutomaticCopy>,
+}
+
+/// Sauvegarde choisie par l'utilisateur, avant confirmation.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChosenBackup {
+    pub path: String,
+    pub summary: BackupSummary,
+}

@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import type {
+  ChosenBackup,
   Grid,
   ObservationInput,
   Player,
@@ -7,6 +8,7 @@ import type {
   PlayerSummary,
   Position,
   Source,
+  Storage,
 } from "../types";
 import { AppError } from "./error";
 
@@ -38,3 +40,10 @@ export const listSources = () => call<Source[]>("list_sources");
 export const saveSource = (id: number | null, name: string) =>
   call<number>("save_source", { id, name });
 export const deleteSource = (id: number) => call<void>("delete_source", { id });
+
+export const getStorage = () => call<Storage>("get_storage");
+/** Ouvre « Enregistrer sous ». Renvoie l'emplacement, ou `null` si l'utilisateur annule. */
+export const exportBackup = () => call<string | null>("export_backup");
+/** Ouvre « Choisir un fichier » et vérifie la sauvegarde, sans la restaurer. */
+export const chooseBackup = () => call<ChosenBackup | null>("choose_backup");
+export const restoreBackup = (path: string) => call<void>("restore_backup", { path });

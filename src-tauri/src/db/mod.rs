@@ -1,3 +1,4 @@
+pub mod backup;
 pub mod grid;
 mod migrations;
 pub mod observations;
@@ -6,8 +7,8 @@ mod seed;
 pub mod sources;
 
 use std::{
-    path::Path,
-    sync::{Mutex, PoisonError},
+    path::{Path, PathBuf},
+    sync::{Mutex, MutexGuard, PoisonError},
     time::Duration,
 };
 
@@ -15,21 +16,34 @@ use rusqlite::Connection;
 
 use crate::error::{AppError, Result};
 
+type Connected = std::result::Result<Connection, String>;
+
 /// Accès unique à la base, partagé par les commandes Tauri.
-pub struct Database(Mutex<std::result::Result<Connection, String>>);
+pub struct Database {
+    path: PathBuf,
+    conn: Mutex<Connected>,
+}
 
 impl Database {
     pub fn open(path: &Path) -> Self {
-        Self(Mutex::new(open(path).map_err(|e| e.to_string())))
+        let conn = open(path).map_err(|e| e.to_string());
+        Self { path: path.to_owned(), conn: Mutex::new(conn) }
     }
 
     pub fn unavailable(message: String) -> Self {
-        Self(Mutex::new(Err(message)))
+        Self { path: PathBuf::new(), conn: Mutex::new(Err(message)) }
+    }
+
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
+    fn lock(&self) -> MutexGuard<'_, Connected> {
+        self.conn.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     pub fn with<T>(&self, f: impl FnOnce(&mut Connection) -> Result<T>) -> Result<T> {
-        let mut guard = self.0.lock().unwrap_or_else(PoisonError::into_inner);
-        match guard.as_mut() {
+        match self.lock().as_mut() {
             Ok(conn) => f(conn),
             Err(message) => Err(AppError::Unavailable(message.clone())),
         }

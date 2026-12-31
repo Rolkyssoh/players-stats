@@ -25,6 +25,15 @@ pub fn run(conn: &mut Connection) -> Result<()> {
     apply(conn, MIGRATIONS)
 }
 
+/// Refuse un schéma créé par une version plus récente de l'application.
+pub fn check_supported(found: u32) -> Result<()> {
+    let supported = MIGRATIONS.len() as u32;
+    if found > supported {
+        return Err(AppError::NewerSchema { found, supported });
+    }
+    Ok(())
+}
+
 fn apply(conn: &mut Connection, migrations: &[Migration]) -> Result<()> {
     let done: u32 = conn.pragma_query_value(None, "user_version", |r| r.get(0))?;
     let supported = migrations.len() as u32;

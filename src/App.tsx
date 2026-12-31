@@ -6,12 +6,14 @@ import { GridPage } from "./pages/GridPage";
 import { PlayerPage } from "./pages/PlayerPage";
 import { PlayersPage } from "./pages/PlayersPage";
 import { ReferencesPage } from "./pages/ReferencesPage";
+import { SettingsPage } from "./pages/SettingsPage";
 
 type View =
   | { section: "grid" }
   | { section: "players"; playerId?: number }
   | { section: "comparison" }
-  | { section: "references" };
+  | { section: "references" }
+  | { section: "settings" };
 
 export function App() {
   return (
@@ -38,6 +40,10 @@ function Shell() {
         <ComparisonPage choice={comparison} onChange={setComparison} onOpenPlayers={openList} />
       )}
       {view.section === "references" && <ReferencesPage />}
+      {view.section === "settings" && (
+        // Après une restauration, les joueurs choisis avant n'existent peut-être plus.
+        <SettingsPage onRestored={() => setComparison(NO_COMPARISON)} />
+      )}
       {view.section === "players" &&
         (view.playerId === undefined ? (
           <PlayersPage onOpen={(playerId) => setView({ section: "players", playerId })} />

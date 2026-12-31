@@ -1,13 +1,13 @@
 import { ThemeToggle } from "./ThemeToggle";
 
-export type Section = "grid" | "players" | "comparison" | "references";
+export type Section = "grid" | "players" | "comparison" | "references" | "settings";
 
-const ITEMS: { label: string; section?: Section }[] = [
+const ITEMS: { label: string; section: Section }[] = [
   { label: "Grille", section: "grid" },
   { label: "Joueurs", section: "players" },
   { label: "Comparaison", section: "comparison" },
   { label: "Référentiels", section: "references" },
-  { label: "Paramètres" },
+  { label: "Paramètres", section: "settings" },
 ];
 
 interface Props {
@@ -25,11 +25,10 @@ export function Sidebar({ current, onNavigate }: Props) {
             <button
               type="button"
               className="nav-item"
-              disabled={!section}
               aria-current={section === current ? "page" : undefined}
-              onClick={() => section && onNavigate(section)}
+              onClick={() => onNavigate(section)}
             >
-              {label} {!section && <small>à venir</small>}
+              {label}
             </button>
           </li>
         ))}
